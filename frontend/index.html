@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌱 Green Hydrogen Subsidy System</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/web3/1.10.0/web3.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .header {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .card {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255,255,255,0.9);
+            color: #333;
+        }
+        
+        button {
+            background: #27ae60;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #219a52;
+            transform: translateY(-2px);
+        }
+        
+        .government-btn {
+            background: #3498db;
+        }
+        
+        .government-btn:hover {
+            background: #2980b9;
+        }
+        
+        .producer-btn {
+            background: #e67e22;
+        }
+        
+        .producer-btn:hover {
+            background: #d35400;
+        }
+        
+        .success {
+            background: rgba(39, 174, 96, 0.2);
+            border: 1px solid #27ae60;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        
+        .error {
+            background: rgba(231, 76, 60, 0.2);
+            border: 1px solid #e74c3c;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        
+        .project-card {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .milestone {
+            background: rgba(46, 204, 113, 0.2);
+            padding: 8px;
+            border-radius: 4px;
+            margin: 5px 0;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🌱 Green Hydrogen Subsidy System</h1>
+        <div id="connection-status">
+            <p><strong>Status:</strong> <span id="status">Connecting...</span></p>
+            <p><strong>Current Account:</strong> <span id="current-account">None</span></p>
+            <p><strong>Role:</strong> <span id="current-role">None</span></p>
+            <p><strong>Contract Balance:</strong> <span id="contract-balance">Loading...</span></p>
+        </div>
+        
+        <div>
+            <strong>Switch Account:</strong>
+            <button onclick="switchAccount(0)" class="government-btn">👨‍💼 Government 1</button>
+            <button onclick="switchAccount(1)" class="government-btn">👩‍💼 Government 2</button>
+            <button onclick="switchAccount(2)" class="producer-btn">🏭 Producer 1</button>
+            <button onclick="switchAccount(3)" class="producer-btn">🏭 Producer 2</button>
+            <button onclick="switchAccount(4)" class="producer-btn">🏭 Producer 3</button>
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <!-- PRODUCER SIDE -->
+        <div class="card">
+            <h2>🏭 Producer Dashboard</h2>
+            
+            <!-- PROJECT SUBMISSION -->
+            <div id="project-submission">
+                <h3>📝 Register New Project</h3>
+                <form id="project-form">
+                    <div class="form-group">
+                        <label>Project Name:</label>
+                        <input type="text" id="project-name" placeholder="e.g., Mumbai Green H2 Plant" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Expected Monthly Production (kg H2):</label>
+                        <input type="number" id="expected-production" placeholder="e.g., 5000" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Total Budget Requested (ETH):</label>
+                        <input type="number" id="total-budget" placeholder="e.g., 100" required>
+                    </div>
+                    <button type="submit" class="producer-btn">🚀 Submit Project</button>
+                </form>
+            </div>
+
+            <!-- MILESTONE SUBMISSION -->
+            <div id="milestone-submission" style="margin-top: 30px;">
+                <h3>📊 Submit Production Milestone</h3>
+                <form id="milestone-form">
+                    <div class="form-group">
+                        <label>Project ID:</label>
+                        <select id="milestone-project-id" required>
+                            <option value="">Select Project</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Month:</label>
+                        <input type="number" id="milestone-month" placeholder="1-12" min="1" max="12" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Actual H2 Production (kg):</label>
+                        <input type="number" id="actual-production" placeholder="e.g., 4500" required>
+                    </div>
+                    <button type="submit" class="producer-btn">📊 Submit Milestone</button>
+                </form>
+                <p style="font-size: 12px; opacity: 0.8;">
+                    💡 Auto-Payment: If production ≥ 80% of expected, subsidy is disbursed automatically!
+                </p>
+            </div>
+        </div>
+
+        <!-- GOVERNMENT SIDE -->
+        <div class="card">
+            <h2>🏛️ Government Dashboard</h2>
+            
+            <!-- CONTRACT FUNDING -->
+            <div style="margin-bottom: 20px;">
+                <h3>💰 Subsidy Pool Management</h3>
+                <button onclick="fundContract()" class="government-btn">💳 Add 50 ETH to Pool</button>
+                <p>Current Pool: <span id="pool-balance">Loading...</span></p>
+            </div>
+            
+            <!-- PENDING PROJECTS -->
+            <div id="pending-projects">
+                <h3>⏳ Projects Pending Approval</h3>
+                <div id="pending-list">Loading...</div>
+            </div>
+            
+            <!-- ALL PROJECTS -->
+            <div id="all-projects" style="margin-top: 20px;">
+                <h3>📈 All Projects Overview</h3>
+                <div id="projects-list">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div id="notifications" style="position: fixed; top: 20px; right: 20px; z-index: 1000;"></div>
+
+    <script>
+        // Global variables
+        let web3;
+        let accounts = [];
+        let currentAccount;
+        let currentRole;
+        let contract;
+        
+        const CONTRACT_ADDRESS = '0xC1509A86a26E3c8069D64683337A6Ae97E1EA873'; // Your deployed contract
+        const BACKEND_URL = 'http://localhost:3001';
+        
+        // Contract ABI (simplified for demo)
+        const CONTRACT_ABI = [
+            {
+                "inputs": [{"name": "_name", "type": "string"}, {"name": "_expectedProduction", "type": "uint256"}, {"name": "_totalBudget", "type": "uint256"}],
+                "name": "submitProject",
+                "outputs": [],
+                "type": "function"
+            },
+            {
+                "inputs": [{"name": "_projectId", "type": "uint256"}],
+                "name": "approveProject", 
+                "outputs": [],
+                "type": "function"
+            },
+            {
+                "inputs": [{"name": "_projectId", "type": "uint256"}, {"name": "_month", "type": "uint256"}, {"name": "_actualProduction", "type": "uint256"}, {"name": "_verificationHash", "type": "string"}],
+                "name": "submitMilestone",
+                "outputs": [],
+                "type": "function"
+            },
+            {
+                "inputs": [{"name": "_projectId", "type": "uint256"}],
+                "name": "getProject",
+                "outputs": [{"type": "tuple", "components": [{"name": "id", "type": "uint256"}, {"name": "producer", "type": "address"}, {"name": "name", "type": "string"}, {"name": "expectedProduction", "type": "uint256"}, {"name": "subsidyRate", "type": "uint256"}, {"name": "totalBudget", "type": "uint256"}, {"name": "disbursed", "type": "uint256"}, {"name": "status", "type": "uint8"}, {"name": "createdAt", "type": "uint256"}]}],
+                "type": "function"
+            },
+            {
+                "anonymous": false,
+                "inputs": [{"indexed": true, "name": "projectId", "type": "uint256"}, {"indexed": true, "name": "producer", "type": "address"}],
+                "name": "ProjectSubmitted",
+                "type": "event"
+            },
+            {
+                "anonymous": false,
+                "inputs": [{"indexed": true, "name": "projectId", "type": "uint256"}],
+                "name": "ProjectApproved", 
+                "type": "event"
+            },
+            {
+                "anonymous": false,
+                "inputs": [{"indexed": true, "name": "projectId", "type": "uint256"}, {"indexed": false, "name": "amount", "type": "uint256"}, {"indexed": false, "name": "month", "type": "uint256"}],
+                "name": "SubsidyDisbursed",
+                "type": "event"
+            }
+        ];
+
+        // Initialize Web3 and connect to Ganache
+        async function initWeb3() {
+            try {
+                console.log('🔗 Connecting to Ganache...');
+                
+                // Connect directly to Ganache
+                web3 = new Web3('http://localhost:8545');
+                accounts = await web3.eth.getAccounts();
+                
+                // Initialize contract
+                contract = new web3.eth.Contract(CONTRACT_ABI, CONTRACT_ADDRESS);
+                
+                // Set initial account
+                currentAccount = accounts[0];
+                currentRole = 'government';
+                
+                // Update UI
+                document.getElementById('status').textContent = '✅ Connected';
+                document.getElementById('current-account').textContent = currentAccount;
+                document.getElementById('current-role').textContent = currentRole;
+                
+                console.log('✅ Connected to Ganache!');
+                console.log('📊 Accounts:', accounts.length);
+                
+                // Load initial data
+                await updateContractBalance();
+                await loadProjects();
+                setupEventListeners();
+                
+            } catch (error) {
+                console.error('❌ Connection failed:', error);
+                document.getElementById('status').textContent = '❌ Connection Failed';
+                showNotification('Failed to connect to Ganache!', 'error');
+            }
+        }
+
+        // Switch between accounts
+        async function switchAccount(index) {
+            currentAccount = accounts[index];
+            currentRole = index <= 1 ? 'government' : 'producer';
+            
+            document.getElementById('current-account').textContent = currentAccount.substring(0, 10) + '...';
+            document.getElementById('current-role').textContent = currentRole;
+            
+            console.log(`👤 Switched to ${currentRole} account:`, currentAccount);
+            
+            await loadProjects();
+            showNotification(`Switched to ${currentRole} account`, 'success');
+        }
+
+        // Update contract balance
+        async function updateContractBalance() {
+            try {
+                const balance = await web3.eth.getBalance(CONTRACT_ADDRESS);
+                const balanceETH = web3.utils.fromWei(balance, 'ether');
+                document.getElementById('contract-balance').textContent = balanceETH + ' ETH';
+                document.getElementById('pool-balance').textContent = balanceETH + ' ETH';
+            } catch (error) {
+                console.error('Error getting balance:', error);
+            }
+        }
+
+        // Fund contract
+        async function fundContract() {
+            try {
+                showNotification('💰 Funding contract...', 'info');
+                
+                await web3.eth.sendTransaction({
+                    from: currentAccount,
+                    to: CONTRACT_ADDRESS,
+                    value: web3.utils.toWei('50', 'ether')
+                });
+                
+                await updateContractBalance();
+                showNotification('✅ Contract funded with 50 ETH!', 'success');
+                
+            } catch (error) {
+                console.error('Funding error:', error);
+                showNotification('❌ Funding failed: ' + error.message, 'error');
+            }
+        }
+
+        // Submit project
+        document.getElementById('project-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (currentRole !== 'producer') {
+                showNotification('❌ Switch to producer account first!', 'error');
+                return;
+            }
+            
+            const projectData = {
+                name: document.getElementById('project-name').value,
+                expectedProduction: document.getElementById('expected-production').value,
+                totalBudget: document.getElementById('total-budget').value,
+                producerAddress: currentAccount
+            };
+            
+            try {
+                showNotification('🚀 Submitting project...', 'info');
+                
+                const response = await fetch(`${BACKEND_URL}/api/projects/submit`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(projectData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification(`✅ Project ${result.projectId} submitted successfully!`, 'success');
+                    document.getElementById('project-form').reset();
+                    
+                    // Reload projects after 2 seconds to let blockchain settle
+                    setTimeout(async () => {
+                        await loadProjects();
+                    }, 2000);
+                } else {
+                    showNotification('❌ Submission failed: ' + result.error, 'error');
+                }
+                
+            } catch (error) {
+                console.error('Project submission error:', error);
+                showNotification('❌ Error submitting project', 'error');
+            }
+        });
+
+        // Submit milestone
+        document.getElementById('milestone-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (currentRole !== 'producer') {
+                showNotification('❌ Switch to producer account first!', 'error');
+                return;
+            }
+            
+            const milestoneData = {
+                projectId: document.getElementById('milestone-project-id').value,
+                month: document.getElementById('milestone-month').value,
+                actualProduction: document.getElementById('actual-production').value,
+                producerAddress: currentAccount
+            };
+            
+            try {
+                showNotification('📊 Submitting milestone...', 'info');
+                
+                const response = await fetch(`${BACKEND_URL}/api/milestones/submit`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(milestoneData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    if (result.paymentTriggered) {
+                        showNotification(`🎉 MILESTONE COMPLETED! ${result.paymentAmount} ETH disbursed automatically!`, 'success');
+                    } else {
+                        showNotification('✅ Milestone submitted for verification', 'success');
+                    }
+                    document.getElementById('milestone-form').reset();
+                    await loadProjects();
+                    await updateContractBalance();
+                } else {
+                    showNotification('❌ Milestone submission failed: ' + result.error, 'error');
+                }
+                
+            } catch (error) {
+                console.error('Milestone submission error:', error);
+                showNotification('❌ Error submitting milestone', 'error');
+            }
+        });
+
+        // Approve project (Government function)
+        async function approveProject(projectId) {
+            if (currentRole !== 'government') {
+                showNotification('❌ Switch to government account first!', 'error');
+                return;
+            }
+            
+            try {
+                showNotification(`🏛️ Approving project ${projectId}...`, 'info');
+                
+                const response = await fetch(`${BACKEND_URL}/api/projects/approve`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        projectId,
+                        governmentAddress: currentAccount
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification(`✅ Project ${projectId} approved!`, 'success');
+                    
+                    // Reload projects after approval
+                    setTimeout(async () => {
+                        await loadProjects();
+                    }, 2000);
+                } else {
+                    showNotification('❌ Approval failed: ' + result.error, 'error');
+                }
+                
+            } catch (error) {
+                console.error('Approval error:', error);
+                showNotification('❌ Error approving project', 'error');
+            }
+        }
+
+        // Load projects
+        async function loadProjects() {
+            try {
+                console.log('🔄 Loading projects...');
+                const response = await fetch(`${BACKEND_URL}/api/projects/all`);
+                const data = await response.json();
+                
+                console.log('📋 Projects received:', data);
+                
+                if (data.projects) {
+                    displayProjects(data.projects);
+                    updateMilestoneDropdown(data.projects);
+                    console.log(`✅ Loaded ${data.projects.length} projects`);
+                } else {
+                    console.log('❌ No projects data received');
+                }
+                
+            } catch (error) {
+                console.error('❌ Error loading projects:', error);
+                showNotification('Error loading projects: ' + error.message, 'error');
+            }
+        }
+
+        // Display projects - IMPROVED
+        function displayProjects(projects) {
+            console.log('🖥️ Displaying projects:', projects);
+            
+            const pendingList = document.getElementById('pending-list');
+            const projectsList = document.getElementById('projects-list');
+            
+            // Filter pending projects (status = 0)
+            const pending = projects.filter(p => parseInt(p.status) === 0);
+            console.log('⏳ Pending projects:', pending.length);
+            
+            if (pending.length === 0) {
+                pendingList.innerHTML = '<p style="color: #ccc;">No pending projects</p>';
+            } else {
+                pendingList.innerHTML = pending.map(project => `
+                    <div class="project-card">
+                        <h4>📋 ${project.name} (ID: ${project.id})</h4>
+                        <p><strong>Producer:</strong> ${project.producer.substring(0, 10)}...</p>
+                        <p><strong>Expected Production:</strong> ${project.expectedProduction} kg/month</p>
+                        <p><strong>Budget:</strong> ${project.totalBudget} ETH</p>
+                        <p><strong>Status:</strong> ⏳ Pending Approval</p>
+                        <div style="margin-top: 10px;">
+                            <button onclick="approveProject(${project.id})" class="government-btn">
+                                ✅ Approve Project
+                            </button>
+                            <button onclick="rejectProject(${project.id})" class="government-btn" style="background: #e74c3c;">
+                                ❌ Reject Project
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            // Display all projects
+            if (projects.length === 0) {
+                projectsList.innerHTML = '<p style="color: #ccc;">No projects submitted yet</p>';
+            } else {
+                projectsList.innerHTML = projects.map(project => {
+                    const statusText = ['⏳ Pending', '✅ Approved', '🚀 Active', '🏁 Completed', '❌ Rejected'][parseInt(project.status)] || '❓ Unknown';
+                    const statusColor = parseInt(project.status) === 1 ? '#27ae60' : parseInt(project.status) === 0 ? '#f39c12' : '#e74c3c';
+                    
+                    return `
+                        <div class="project-card">
+                            <h4>🏭 ${project.name} (ID: ${project.id})</h4>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                <div>
+                                    <p><strong>Status:</strong> 
+                                        <span style="color: ${statusColor}; font-weight: bold;">
+                                            ${statusText}
+                                        </span>
+                                    </p>
+                                    <p><strong>Producer:</strong> ${project.producer.substring(0, 10)}...</p>
+                                    <p><strong>Expected:</strong> ${project.expectedProduction} kg/month</p>
+                                </div>
+                                <div>
+                                    <p><strong>Budget:</strong> ${project.totalBudget} ETH</p>
+                                    <p><strong>Disbursed:</strong> ${project.disbursed} ETH</p>
+                                    <p><strong>Milestones:</strong> ${project.milestones || 0}</p>
+                                </div>
+                            </div>
+                            ${parseInt(project.status) === 1 && project.producer.toLowerCase() === currentAccount.toLowerCase() ? 
+                                '<p style="color: #27ae60; font-weight: bold;">✅ Ready for milestone submission!</p>' : ''}
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Update milestone dropdown - IMPROVED
+        function updateMilestoneDropdown(projects) {
+            const dropdown = document.getElementById('milestone-project-id');
+            
+            if (!currentAccount) {
+                dropdown.innerHTML = '<option value="">Connect account first</option>';
+                return;
+            }
+            
+            // Filter approved projects for current producer
+            const approvedProjects = projects.filter(p => 
+                parseInt(p.status) === 1 && 
+                p.producer.toLowerCase() === currentAccount.toLowerCase()
+            );
+            
+            console.log(`📊 Found ${approvedProjects.length} approved projects for current account`);
+            
+            if (approvedProjects.length === 0) {
+                dropdown.innerHTML = '<option value="">No approved projects available</option>';
+            } else {
+                dropdown.innerHTML = '<option value="">Select Project</option>' + 
+                    approvedProjects.map(p => 
+                        `<option value="${p.id}">Project ${p.id} - ${p.name}</option>`
+                    ).join('');
+            }
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            if (!contract) return;
+            
+            // Listen for new projects
+            contract.events.ProjectSubmitted()
+                .on('data', (event) => {
+                    const { projectId, producer } = event.returnValues;
+                    showNotification(`📨 New project ${projectId} submitted by ${producer.substring(0,8)}...`, 'info');
+                    loadProjects();
+                })
+                .on('error', console.error);
+            
+            // Listen for approvals
+            contract.events.ProjectApproved()
+                .on('data', (event) => {
+                    const { projectId } = event.returnValues;
+                    showNotification(`✅ Project ${projectId} approved!`, 'success');
+                    loadProjects();
+                })
+                .on('error', console.error);
+            
+            // Listen for payments
+            contract.events.SubsidyDisbursed()
+                .on('data', (event) => {
+                    const { projectId, amount } = event.returnValues;
+                    const amountETH = web3.utils.fromWei(amount, 'ether');
+                    showNotification(`🎉 PAYMENT! ${amountETH} ETH disbursed to Project ${projectId}!`, 'success');
+                    loadProjects();
+                    updateContractBalance();
+                })
+                .on('error', console.error);
+        }
+
+        // Add reject project function
+        async function rejectProject(projectId) {
+            showNotification(`Project ${projectId} rejected (demo - not implemented)`, 'info');
+        }
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = type;
+            notification.innerHTML = `<p>${message}</p>`;
+            notification.style.marginBottom = '10px';
+            
+            document.getElementById('notifications').appendChild(notification);
+            
+            // Remove after 5 seconds
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', () => {
+            initWeb3();
+        });
+    </script>
+</body>
+</html>
